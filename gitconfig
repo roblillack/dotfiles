@@ -5,6 +5,7 @@
 
 [branch]
   sort=-committerdate
+  autoSetupMerge = simple
 
 [user]
   name = Robert Lillack
@@ -57,7 +58,8 @@
   path = .gitconfig_local
 
 [push]
-	default = upstream
+	default = simple
+	autoSetupRemote = true
 [filter "lfs"]
 	clean = git lfs clean %f
 	smudge = git lfs smudge %f
