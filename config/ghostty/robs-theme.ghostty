@@ -1,0 +1,33 @@
+# robs-theme: same colors as config/kitty/robs-theme.conf
+
+# Primary
+foreground = #333333
+background = #ffffff
+
+# Cursor
+cursor-color = #4169e1
+cursor-text = #000000
+
+# Selection
+selection-foreground = #ffffff
+selection-background = #4169e1
+
+# Normal colors
+palette = 0=#000000
+palette = 1=#d54e53
+palette = 2=#b9ca4a
+palette = 3=#e6c547
+palette = 4=#333399
+palette = 5=#c397d8
+palette = 6=#7777cc
+palette = 7=#eaeaea
+
+# Bright colors
+palette = 8=#666666
+palette = 9=#ff3334
+palette = 10=#9ec400
+palette = 11=#e7c547
+palette = 12=#7aa6da
+palette = 13=#b77ee0
+palette = 14=#54ced6
+palette = 15=#ffffff

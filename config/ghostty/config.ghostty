@@ -1,0 +1,35 @@
+# Ghostty config, mirroring config/kitty/kitty.conf.
+# Run `ghostty +show-config --default --docs` for all options.
+
+# Fonts
+font-family = JetBrains Mono
+font-size = 10
+
+# kitty's `text_composition_strategy legacy`: plain sRGB blending, which
+# renders dark-on-light text a bit bolder than Ghostty's linear default.
+alpha-blending = native
+
+# Cursor
+cursor-style = underline
+cursor-style-blink = true
+# kitty: cursor_underline_thickness 4.0 (pt). This is relative to the font's
+# underline thickness, so it scales with the font size like kitty's does.
+adjust-cursor-thickness = 400%
+
+# kitty's `cursor_trail` has no built-in equivalent; this shader recreates it.
+# Note: animated shaders make Ghostty redraw continuously while focused.
+custom-shader = cursor-trail.glsl
+
+# Bell: no sound. Ghostty has no timed visual flash like kitty's
+# visual_bell_duration, so highlight the border until the next keypress.
+bell-features = no-audio,no-system,border,attention,title
+
+# Colors
+config-file = robs-theme.ghostty
+
+# Keys (see config/kitty/keys.conf). ctrl+0/=/- font sizing is already a default.
+keybind = super+c=copy_to_clipboard
+keybind = super+v=paste_from_clipboard
+keybind = alt+enter=toggle_fullscreen
+keybind = ctrl+backspace=text:\x1b[127;5u
+keybind = ctrl+tab=text:\x1b[9;5u
