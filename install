@@ -78,6 +78,49 @@ link_file() {
     ln "$SRC" "$DEST"
 }
 
+# merge_json_prefs SRC PREFS
+# Deep-merges the JSON object in SRC into the JSON file PREFS (created if
+# missing), asking before changing an existing file.
+merge_json_prefs() {
+    local SRC=$1 PREFS=$2 MERGED NAME
+
+    if ! command -v jq >/dev/null 2>&1; then
+        echo "jq not found, skipping $PREFS"
+        return
+    fi
+
+    if [ ! -f "$PREFS" ]; then
+        mkdir -p "$(dirname "$PREFS")"
+        jq . "$SRC" > "$PREFS"
+        echo "Created $PREFS"
+        return
+    fi
+
+    MERGED=$(mktemp)
+    if ! jq -s '.[0] * .[1]' "$PREFS" "$SRC" > "$MERGED"; then
+        echo "Could not parse $PREFS, skipping"
+        rm -f "$MERGED"
+        return
+    fi
+
+    # Compare normalized JSON, since the browser writes it compactly
+    if [ "$(jq -cS . "$PREFS")" = "$(jq -cS . "$MERGED")" ]; then
+        rm -f "$MERGED"
+        return
+    fi
+
+    NAME=$(basename "$(dirname "$(dirname "$PREFS")")")
+    echo "$NAME preferences would change:"
+    showdiff <(jq -S . "$PREFS") <(jq -S . "$MERGED") | grep '^[-+][^-+]'
+    if yesno "Update $NAME preferences?"; then
+        cp "$PREFS" "$PREFS.backup-$(date +%F)"
+        mv "$MERGED" "$PREFS"
+        echo "Updated $PREFS"
+    else
+        rm -f "$MERGED"
+    fi
+}
+
 DIR=$(cd $(dirname $0) && pwd)
 
 for APP_DIR in $DIR/config/*; do
@@ -151,6 +194,18 @@ for MOZ in "$HOME/.mozilla/firefox" "$HOME/.config/mozilla/firefox"; do
         [ -d "$PROFILE" ] || continue
         link_file "$DIR/firefox/user.js" "$PROFILE/user.js"
     done
+done
+
+# Chrome/Chromium: their Preferences file is rewritten by the browser, so it
+# can't be linked; merge our settings into it instead.
+for B in chromium:chromium google-chrome:google-chrome google-chrome-stable:google-chrome; do
+    command -v "${B%%:*}" >/dev/null 2>&1 || continue
+    CFG=$HOME/.config/${B#*:}
+    if [ -L "$CFG/SingletonLock" ]; then
+        echo "${B#*:} is running, not touching its preferences (quit it and re-run)"
+        continue
+    fi
+    merge_json_prefs "$DIR/chromium/Preferences.json" "$CFG/Default/Preferences"
 done
 
 # Load dconf settings if dconf is available

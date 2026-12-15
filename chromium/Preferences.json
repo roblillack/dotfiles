@@ -1,0 +1,11 @@
+{
+  "browser": {
+    "custom_chrome_frame": false
+  },
+  "extensions": {
+    "theme": {
+      "id": "",
+      "system_theme": 1
+    }
+  }
+}
