@@ -51,6 +51,33 @@ confirm_overwrite() {
     done
 }
 
+# link_file SRC DEST
+# Hardlinks SRC to DEST. A differing DEST is only replaced after asking, and is
+# backed up first.
+link_file() {
+    local SRC=$1 DEST=$2 BACKUP
+
+    # skip already hardlinked files
+    [ "$SRC" -ef "$DEST" ] && return
+
+    mkdir -p "$(dirname "$DEST")"
+
+    if [ -f "$DEST" ]; then
+        if cmp -s "$DEST" "$SRC"; then
+            # same content: just relink
+            ln -f "$SRC" "$DEST"
+            return
+        fi
+
+        confirm_overwrite "$SRC" "$DEST" || return
+        BACKUP="$DEST.backup-$(date +%F)"
+        echo "Backing up to $BACKUP ..."
+        mv "$DEST" "$BACKUP"
+    fi
+
+    ln "$SRC" "$DEST"
+}
+
 DIR=$(cd $(dirname $0) && pwd)
 
 for APP_DIR in $DIR/config/*; do
@@ -178,6 +205,9 @@ for i in $DIR/*; do
 
     ln "$i" "$REALFILE"
 done
+
+# Cargo reads its config from ~/.cargo (or $CARGO_HOME), not ~/.config
+link_file "$DIR/cargo/config.toml" "${CARGO_HOME:-$HOME/.cargo}/config.toml"
 
 # Load dconf settings if dconf is available
 if command -v dconf >/dev/null 2>&1 && [ -d "$DIR/dconf" ]; then

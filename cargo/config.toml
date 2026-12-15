@@ -1,0 +1,5 @@
+[net]
+# Fetch git dependencies with the git command rather than Cargo's built-in
+# client, so gitconfig's rewrite of https://github.com/ to SSH works with
+# the SSH agent.
+git-fetch-with-cli = true
