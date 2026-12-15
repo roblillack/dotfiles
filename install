@@ -138,6 +138,21 @@ done
 # Cargo reads its config from ~/.cargo (or $CARGO_HOME), not ~/.config
 link_file "$DIR/cargo/config.toml" "${CARGO_HOME:-$HOME/.cargo}/config.toml"
 
+# Firefox: link user.js into every existing profile (profiles only exist after
+# Firefox has been started once)
+for MOZ in "$HOME/.mozilla/firefox" "$HOME/.config/mozilla/firefox"; do
+    [ -f "$MOZ/profiles.ini" ] || continue
+    mapfile -t PROFILES < <(sed -n 's/^Path=//p' "$MOZ/profiles.ini")
+    for P in "${PROFILES[@]}"; do
+        case "$P" in
+            /*) PROFILE=$P;;
+            *) PROFILE=$MOZ/$P;;
+        esac
+        [ -d "$PROFILE" ] || continue
+        link_file "$DIR/firefox/user.js" "$PROFILE/user.js"
+    done
+done
+
 # Load dconf settings if dconf is available
 if command -v dconf >/dev/null 2>&1 && [ -d "$DIR/dconf" ]; then
     for i in "$DIR/dconf"/*.conf; do
