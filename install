@@ -86,73 +86,24 @@ for APP_DIR in $DIR/config/*; do
     APP=$(basename "$APP_DIR")
 
     for i in $APP_DIR/*; do
-        REALFILE=$HOME/.config/$APP/`basename "$i"`
-
         # skip executables
         [ -x "$i" ] && continue
 
         # skip directories
         [ -d "$i" ] && continue
 
-        # skip already hardlinked files
-        if [ "$i" -ef "$REALFILE" ]; then
-            continue
-        fi
-
-        mkdir -p "$HOME/.config/$APP"
-
-        if [ -f "$REALFILE" ]; then
-            if cmp -s "$REALFILE" "$i"; then
-                # same content: just relink
-                ln -f "$i" "$REALFILE"
-                continue
-            fi
-
-            if confirm_overwrite "$i" "$REALFILE"; then
-                BACKUP="$REALFILE.backup-`date +%F`"
-                echo "Backing up to $BACKUP ..."
-                mv "$REALFILE" "$REALFILE.backup-`date +%F`"
-            else
-                continue
-            fi
-        fi
-
-        ln "$i" "$REALFILE"
+        link_file "$i" "$HOME/.config/$APP/$(basename "$i")"
     done
 done
 
 # Handle files directly in config/ (not in subdirectories)
 for i in $DIR/config/*; do
     [ -f "$i" ] || continue
-    REALFILE=$HOME/.config/$(basename "$i")
 
     # skip executables
     [ -x "$i" ] && continue
 
-    # skip already hardlinked files
-    if [ "$i" -ef "$REALFILE" ]; then
-        continue
-    fi
-
-    mkdir -p "$HOME/.config"
-
-    if [ -f "$REALFILE" ]; then
-        if cmp -s "$REALFILE" "$i"; then
-            # same content: just relink
-            ln -f "$i" "$REALFILE"
-            continue
-        fi
-
-        if confirm_overwrite "$i" "$REALFILE"; then
-            BACKUP="$REALFILE.backup-$(date +%F)"
-            echo "Backing up to $BACKUP ..."
-            mv "$REALFILE" "$BACKUP"
-        else
-            continue
-        fi
-    fi
-
-    ln "$i" "$REALFILE"
+    link_file "$i" "$HOME/.config/$(basename "$i")"
 done
 
 for i in $DIR/*; do
@@ -175,35 +126,13 @@ for i in $DIR/*; do
 
     if [ `basename "$i"` = "DefaultKeyBinding.dict" ]; then
         if [ `uname -s` = "Darwin" ]; then
-            mkdir -p $HOME/Library/KeyBindings
             REALFILE=$HOME/Library/KeyBindings/DefaultKeyBinding.dict
         else
             continue
         fi
     fi
 
-    # skip already hardlinked files
-    if [ "$i" -ef "$REALFILE" ]; then
-        continue
-    fi
-
-    if [ -f "$REALFILE" ]; then
-        if cmp -s "$REALFILE" "$i"; then
-            # same content: just relink
-            ln -f "$i" "$REALFILE"
-            continue
-        fi
-
-        if confirm_overwrite "$i" "$REALFILE"; then
-            BACKUP="$REALFILE.backup-`date +%F`"
-            echo "Backing up to $BACKUP ..."
-            mv "$REALFILE" "$REALFILE.backup-`date +%F`"
-        else
-            continue
-        fi
-    fi
-
-    ln "$i" "$REALFILE"
+    link_file "$i" "$REALFILE"
 done
 
 # Cargo reads its config from ~/.cargo (or $CARGO_HOME), not ~/.config
